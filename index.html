@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Kisan Price Advisor: Offline-first Fair Price Estimator, Bihar Mandi Comparator, and Sell vs. Hold Advisor for farmers."
+    />
+    <meta name="theme-color" content="#14532d" />
+    <title>Kisan Price Advisor — Bihar Mandi Fair Price Guide</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="container header-inner">
+        <div class="brand-group">
+          <div class="brand-badge" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22v-9" />
+              <path d="M12 13C7 13 4 9.5 4 4c5.5 0 8 3 8 9Z" />
+              <path d="M12 13c5 0 8-3.5 8-9-5.5 0-8 3-8 9Z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="app-title">Kisan Price Advisor</h1>
+            <p class="app-subtitle">Bihar Mandi Fair Price &amp; Sell-vs-Hold Guide</p>
+          </div>
+        </div>
+
+        <div class="network-controls">
+          <div id="network-badge" class="status-pill status-synced" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="network-badge-text">Synced • Cache Ready</span>
+          </div>
+          <button
+            type="button"
+            id="toggle-offline-btn"
+            class="btn-ghost-sm"
+            aria-pressed="false"
+            title="Switch between live network detection and simulated offline mode"
+          >
+            Simulate Offline
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-layout">
+      <section class="preset-bar card" aria-label="Cached Preset Scenarios">
+        <div class="preset-header">
+          <div>
+            <h2 class="section-label">Quick Cached Scenarios (Works Offline)</h2>
+            <p class="helper-text">Tap a sample Bihar farmer scenario to test fair pricing immediately.</p>
+          </div>
+          <span class="ref-tag" id="dataset-badge">Sample / Indicative Reference Data</span>
+        </div>
+        <div id="preset-buttons" class="preset-grid"></div>
+      </section>
+
+      <div class="workspace-grid">
+        <!-- Left Column: Farmer Inputs -->
+        <section class="card input-card" aria-labelledby="form-heading">
+          <div class="card-head">
+            <h2 id="form-heading" class="card-title">1. Enter Your Crop &amp; Buyer Offer</h2>
+            <p class="helper-text">All calculations run instantly on your phone with zero data usage.</p>
+          </div>
+
+          <form id="advisor-form" class="advisor-form" novalidate>
+            <div class="field-group">
+              <label for="crop-select" class="field-label">Crop Type</label>
+              <select id="crop-select" name="cropId" class="input-control"></select>
+            </div>
+
+            <div class="field-group">
+              <label for="mandi-select" class="field-label">Bihar District / Mandi</label>
+              <select id="mandi-select" name="mandiId" class="input-control"></select>
+            </div>
+
+            <div class="field-group">
+              <label for="quantity-input" class="field-label">Estimated Quantity to Sell</label>
+              <div class="quantity-row">
+                <input
+                  id="quantity-input"
+                  name="quantity"
+                  type="number"
+                  min="0"
+                  step="any"
+                  inputmode="decimal"
+                  class="input-control"
+                  placeholder="e.g. 25"
+                />
+                <div class="segmented-unit" role="group" aria-label="Quantity unit">
+                  <button type="button" class="unit-btn active" data-unit="quintal">Quintal</button>
+                  <button type="button" class="unit-btn" data-unit="kg">Kg</button>
+                </div>
+              </div>
+              <p id="quantity-helper" class="helper-text"></p>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">Quality &amp; Moisture Grade</span>
+              <div id="grade-options" class="grade-grid" role="radiogroup" aria-label="Quality and moisture grade"></div>
+              <div id="quality-visual-guide" class="quality-visual-card" aria-live="polite"></div>
+            </div>
+
+            <div class="field-group">
+              <div class="label-row">
+                <label for="offer-input" class="field-label">Local Buyer Offer (₹ / Quintal, Optional)</label>
+                <button type="button" id="clear-offer-btn" class="link-btn">Clear Offer</button>
+              </div>
+              <input
+                id="offer-input"
+                name="buyerOfferPerQuintal"
+                type="number"
+                min="0"
+                step="10"
+                inputmode="numeric"
+                class="input-control"
+                placeholder="Leave blank to see fair benchmark only"
+              />
+              <p id="offer-helper" class="helper-text"></p>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" id="save-check-btn" class="btn-primary">
+                Save This Quote Offline
+              </button>
+              <span id="save-feedback" class="save-feedback" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+        </section>
+
+        <!-- Right Column: Advisor Outputs -->
+        <div class="results-stack">
+          <section id="verdict-section" class="card" aria-live="polite"></section>
+          <section id="comparator-section" class="card"></section>
+          <section id="sell-hold-section" class="card"></section>
+          <section id="checklist-section" class="card"></section>
+          <section id="history-section" class="card"></section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="kv-footer">
+      <div class="container kv-footer-inner">
+        <p class="kv-brand">
+          <strong>Kisan Price Advisor</strong> — Built for PromptWars x Quad Patna (Theme: AgriTech Bihar)
+        </p>
+        <p class="kv-note">
+          Advisory Note: Mandi prices and MSP values are sample / indicative reference guides for Bihar farmers.
+          Before a big sale, confirm the rate at your nearest mandi, PACS or Krishi Vigyan Kendra (KVK).
+        </p>
+        <nav class="kv-links" aria-label="Footer links">
+          <a href="#form-heading">Check Price</a>
+          <span aria-hidden="true">•</span>
+          <a href="#comparator-section">Compare Mandis</a>
+          <span aria-hidden="true">•</span>
+          <a href="#sell-hold-section">Sell or Wait</a>
+          <span aria-hidden="true">•</span>
+          <a href="#checklist-section">Mandi Checklist</a>
+        </nav>
+        <p class="kv-credit">© 2026 • Built by Arjun • Patna, Bihar</p>
+      </div>
+    </footer>
+
+    <script type="module" src="./src/ui/app.js"></script>
+    <script type="module" src="./src/ui/auth.js"></script>
+    <script type="module" src="./src/ui/aiAdvisor.js"></script>
+    <script type="module" src="./src/ui/quickWins.js"></script>
+  </body>
+</html>

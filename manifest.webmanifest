@@ -1,0 +1,10 @@
+{
+  "name": "Kisan Price Advisor — Bihar",
+  "short_name": "Kisan Advisor",
+  "description": "Offline-first fair crop pricing, mandi comparator, and sell-vs-hold advisor for Bihar farmers.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f7f2",
+  "theme_color": "#14532d",
+  "icons": []
+}
